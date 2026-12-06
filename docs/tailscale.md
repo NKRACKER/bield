@@ -134,6 +134,8 @@ Bield also only answers requests addressed to its own name or tailnet IPs, so a 
 
 Tailscale's local API has no netcheck, so Bield runs the check in its own process, as the `tailscale` command does. It runs on the same machine as the node, so it sees the same network. `GET /api/debug/tailnet` shows admins what Bield currently knows.
 
+In host mode, these probes use the host's normal socket routing. They need no extra network capabilities, including when Headscale's DERP/STUN server runs on the same machine as Bield. Embedded mode keeps Tailscale's namespace-aware sockets.
+
 ## Logs
 
 Like every Tailscale client, the embedded node uploads its logs to Tailscale, which their support relies on. To turn that off, set `TS_NO_LOGS_NO_SUPPORT=true`.

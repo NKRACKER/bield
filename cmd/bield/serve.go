@@ -19,6 +19,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"tailscale.com/net/netns"
+
 	"github.com/manasseh-fikadu/bield/internal/agents"
 	"github.com/manasseh-fikadu/bield/internal/alerts"
 	"github.com/manasseh-fikadu/bield/internal/api"
@@ -67,6 +69,11 @@ func serve(ctx context.Context, args []string, stderr io.Writer) error {
 // as cfg says.
 func openNode(ctx context.Context, cfg config.Config, logger *slog.Logger) (tailnet.Node, error) {
 	if cfg.Tailscale == config.Host {
+		// Host mode has no embedded Tailscale engine to route around. Let
+		// netcheck use the host's normal routes, including local DERP/STUN
+		// servers. Without SO_MARK, netns otherwise binds to the external
+		// interface and misses replies from servers on this same machine.
+		netns.SetEnabled(false)
 		return tailnet.NewHost(ctx, tailnet.HostOptions{Port: cfg.Port, Logger: logger})
 	}
 	return tailnet.NewEmbedded(tailnet.EmbeddedOptions{
